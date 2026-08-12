@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Blastup — Teardown &amp; Verdict</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f1211'/%3E%3Cpath d='M56 12 24 58h20l-6 30 32-46H50z' fill='%23ffb020'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0b0d0c; --bg-2:#111514; --bg-3:#161b19;
+  --line:#242c29; --line-2:#2f3935;
+  --ink:#eef2ef; --ink-2:#a8b3ad; --ink-3:#828f89;
+  --good:#3ddc84; --warn:#ffb020; --bad:#ff5c5c; --accent:#25d366;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --rail:clamp(20px,4vw,72px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:400 18px/1.65 var(--sans);
+  letter-spacing:-0.011em;
+}
+h1,h2,h3{letter-spacing:-0.03em;line-height:1.08;margin:0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(37,211,102,.35)}
+a:hover{border-bottom-color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.92em}
+.wrap{padding-inline:var(--rail)}
+section{border-top:1px solid var(--line)}
+
+/* ---------- HERO ---------- */
+.hero{padding:clamp(48px,7vw,104px) var(--rail) clamp(40px,5vw,72px);
+  background:
+    radial-gradient(120% 100% at 88% -10%,rgba(255,176,32,.13),transparent 60%),
+    radial-gradient(90% 80% at 4% 0%,rgba(37,211,102,.09),transparent 55%),
+    var(--bg);
+  border-top:none;
+}
+.eyebrow{font:600 13px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);margin-bottom:26px}
+h1{font-size:clamp(44px,7.4vw,108px);font-weight:800;max-width:22ch}
+h1 em{font-style:normal;color:var(--warn)}
+.dek{margin-top:28px;font-size:clamp(19px,1.65vw,25px);line-height:1.5;color:var(--ink-2);max-width:74ch}
+.dek strong{color:var(--ink);font-weight:600}
+
+/* ---------- VERDICT STRIP ---------- */
+.verdicts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0;
+  border-top:1px solid var(--line);margin-top:clamp(44px,5vw,72px)}
+.v{padding:34px clamp(22px,2.4vw,40px);border-right:1px solid var(--line)}
+.v:last-child{border-right:none}
+.v .q{font:600 13px/1.35 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:16px}
+.v .a{font-size:31px;font-weight:750;line-height:1.12;letter-spacing:-.03em;margin-bottom:12px}
+.v.yes .a{color:var(--good)} .v.no .a{color:var(--bad)} .v.mid .a{color:var(--warn)}
+.v p{margin:0;font-size:16.5px;line-height:1.6;color:var(--ink-2)}
+
+/* ---------- GENERIC ---------- */
+.sec-head{padding:clamp(52px,6vw,88px) 0 34px;max-width:96ch}
+h2{font-size:clamp(30px,3.7vw,52px);font-weight:750}
+.sec-head p{margin:22px 0 0;font-size:19.5px;line-height:1.62;color:var(--ink-2);max-width:80ch}
+.pad-b{padding-bottom:clamp(52px,6vw,88px)}
+.lead-note{font-size:17px;color:var(--ink-3);margin-top:14px}
+
+/* ---------- FLOW ---------- */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:6px 0 0}
+.step{background:var(--bg-2);border:1px solid var(--line);border-radius:13px;padding:22px 20px;position:relative}
+.step .n{font:700 12px/1 var(--mono);color:var(--ink-3);letter-spacing:.12em;margin-bottom:12px}
+.step h4{margin:0 0 8px;font-size:18.5px;font-weight:680;letter-spacing:-.02em}
+.step p{margin:0;font-size:15.5px;line-height:1.55;color:var(--ink-2)}
+.step.hot{border-color:rgba(255,92,92,.45);background:linear-gradient(180deg,rgba(255,92,92,.07),transparent)}
+
+/* ---------- TABLES ---------- */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:13px;background:var(--bg-2)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:16.5px}
+th,td{padding:15px 18px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:var(--bg-3);font:640 13.5px/1.3 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap}
+tbody tr:last-child td{border-bottom:none}
+td.num{font-family:var(--mono);white-space:nowrap}
+.tag{display:inline-block;font:640 12px/1 var(--mono);padding:5px 9px;border-radius:6px;letter-spacing:.05em;text-transform:uppercase}
+.tag.g{background:rgba(61,220,132,.14);color:var(--good)}
+.tag.r{background:rgba(255,92,92,.15);color:var(--bad)}
+.tag.y{background:rgba(255,176,32,.15);color:var(--warn)}
+
+/* ---------- EVIDENCE ---------- */
+.eve{background:#070908;border:1px solid var(--line);border-radius:13px;overflow:hidden;margin-top:26px}
+.eve-h{display:flex;align-items:center;gap:12px;padding:13px 18px;background:var(--bg-3);border-bottom:1px solid var(--line);
+  font:600 13px/1 var(--mono);color:var(--ink-2);letter-spacing:.04em;flex-wrap:wrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--bad);flex:none}
+.eve pre{margin:0;padding:20px;overflow-x:auto;font-family:var(--mono);font-size:14.2px;line-height:1.62;color:#cfd8d3}
+.eve pre b{color:var(--bad);font-weight:600}
+.eve pre i{color:var(--good);font-style:normal}
+.eve pre u{color:var(--warn);text-decoration:none}
+.eve pre .dim{color:var(--ink-3)}
+
+/* ---------- FINDINGS ---------- */
+.finds{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px}
+.find{background:var(--bg-2);border:1px solid var(--line);border-radius:14px;padding:26px 24px;border-left:3px solid var(--line)}
+.find.crit{border-left-color:var(--bad)}
+.find.warn{border-left-color:var(--warn)}
+.find.ok{border-left-color:var(--good)}
+.find h3{font-size:20px;font-weight:700;margin-bottom:12px;letter-spacing:-.02em}
+.find p{margin:0 0 12px;font-size:16.5px;line-height:1.6;color:var(--ink-2)}
+.find p:last-child{margin-bottom:0}
+.find .where{font:600 13px/1.5 var(--mono);color:var(--ink-3);margin-top:14px;word-break:break-all}
+.find strong{color:var(--ink);font-weight:640}
+
+/* ---------- CALLOUT ---------- */
+.callout{border:1px solid rgba(255,176,32,.35);background:linear-gradient(180deg,rgba(255,176,32,.09),rgba(255,176,32,.02));
+  border-radius:14px;padding:30px clamp(22px,2.4vw,36px);margin-top:30px}
+.callout h3{font-size:23px;font-weight:730;margin-bottom:14px;color:var(--warn)}
+.callout p{margin:0 0 14px;font-size:17.5px;line-height:1.62;color:var(--ink-2)}
+.callout p:last-child{margin-bottom:0}
+.callout strong{color:var(--ink)}
+
+/* ---------- BOTTOM ---------- */
+.bottom{background:var(--bg-2)}
+.bl{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px;margin-top:8px}
+.bl .card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:28px 26px}
+.bl .card h3{font-size:19px;margin-bottom:14px;font-weight:700}
+.bl ul{margin:0;padding-left:20px}
+.bl li{font-size:16.5px;line-height:1.68;color:var(--ink-2);margin-bottom:9px}
+.bl li:last-child{margin-bottom:0}
+.bl li strong{color:var(--ink);font-weight:620}
+
+footer{border-top:1px solid var(--line);padding:44px var(--rail) 72px;color:var(--ink-3);font-size:15.5px}
+footer p{margin:0 0 9px;max-width:100ch}
+@media(max-width:640px){
+  body{font-size:17px}
+  .v{border-right:none;border-bottom:1px solid var(--line)}
+  .v:last-child{border-bottom:none}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="eyebrow">Repo teardown · installed &amp; executed · 12 Aug 2026</div>
+  <h1>Blastup is real code with a <em>broken engine</em>.</h1>
+  <p class="dek">
+    An open-source WhatsApp blaster from <strong>Kalp Intelligence</strong>, 10 days old, claiming a
+    “SafeMode Antiban” that keeps your numbers alive. I cloned it, installed it, booted it against a
+    live database and ran its anti-ban module against its own campaign sender.
+    The software is <strong>genuinely free</strong> — no keys, no plans, no upsell.
+    But the bulk-broadcast feature, which is the entire point, <strong>does not work out of the box</strong>,
+    and it fails in two independent ways I reproduced on this machine.
+  </p>
+</header>
+
+<div class="verdicts">
+  <div class="v yes">
+    <div class="q">Is it actually free?</div>
+    <div class="a">Yes — really</div>
+    <p>MIT licence, zero API keys, no LLM, no licence check, no paid tier, no crippled features. The only money is a server. I searched the whole tree for billing hooks and found none.</p>
+  </div>
+  <div class="v no">
+    <div class="q">Does it stop numbers getting blocked?</div>
+    <div class="a">No such thing exists</div>
+    <p>It drives WhatsApp through Baileys, an unofficial reverse-engineered client. WhatsApp's terms name “bulk messaging, auto-messaging” as impermissible. SafeMode is harm reduction, not immunity.</p>
+  </div>
+  <div class="v no">
+    <div class="q">Does it work as shipped?</div>
+    <div class="a">No — 2 blockers</div>
+    <p>Follow the README exactly and <em>every message fails</em>. Fix that, and a 100-contact campaign sends <em>one</em> message then abandons the other 99 permanently.</p>
+  </div>
+</div>
+
+<section class="wrap pad-b">
+  <div class="sec-head">
+    <h2>What it actually is</h2>
+    <p>
+      A Next.js dashboard plus an Express API wrapped around
+      <a href="https://github.com/WhiskeySockets/Baileys">@whiskeysockets/baileys</a> —
+      the community library that speaks WhatsApp Web's socket protocol directly. You scan a QR code with
+      a real phone number and the server then drives that account: bulk campaigns from a CSV, a keyword
+      auto-responder, a website chat widget, and a REST API.
+    </p>
+    <p class="lead-note">
+      Repo created 2 Aug 2026 · 12 stars · 7 forks · MIT · single author (Aman Sharma) · commit messages in Hindi ·
+      no open issues, no external contributors.
+    </p>
+  </div>
+
+  <div class="flow">
+    <div class="step"><div class="n">01</div><h4>Your real number</h4><p>You scan a QR from the dashboard. There is no business verification and no Meta approval — that is the entire appeal.</p></div>
+    <div class="step"><div class="n">02</div><h4>Baileys socket</h4><p>The server holds a persistent WhatsApp Web session on disk and sends as you. To WhatsApp this is an unauthorised client.</p></div>
+    <div class="step hot"><div class="n">03</div><h4>SafeMode wrapper</h4><p>Every <code>sendMessage</code> is intercepted and rate-checked. Genuinely wired in and on by default — and the source of both blockers.</p></div>
+    <div class="step"><div class="n">04</div><h4>Campaign loop</h4><p>Walks your contact list, personalises <code>{{name}}</code>, sends, sleeps 300&nbsp;ms, repeats. This is where it falls apart.</p></div>
+  </div>
+</section>
+
+<section class="wrap pad-b">
+  <div class="sec-head">
+    <h2>The “numbers won't get blocked” claim</h2>
+    <p>
+      This is the part you asked about, and it is the most substantial thing in the repo. It is a real
+      warm-up throttle — not a proxy trick, not a “route”, not a pool of numbers. It ramps one number
+      through five tiers over twelve days and refuses to send outside the rules. The design is sane and
+      the thinking behind it is correct.
+    </p>
+  </div>
+
+  <div class="tw">
+    <table>
+      <thead><tr>
+        <th>Tier</th><th>Days</th><th>Daily cap</th><th>Gap between msgs</th><th>New strangers/day</th><th>Links in 1st msg</th><th>To advance</th>
+      </tr></thead>
+      <tbody>
+        <tr><td class="num">1</td><td class="num">1–3</td><td class="num">10</td><td class="num">10 s</td><td class="num">0 <span class="tag r">none</span></td><td><span class="tag r">blocked</span></td><td class="num">5% reply rate</td></tr>
+        <tr><td class="num">2</td><td class="num">4–7</td><td class="num">50</td><td class="num">5 s</td><td class="num">10</td><td><span class="tag r">blocked</span></td><td class="num">5% reply rate</td></tr>
+        <tr><td class="num">3</td><td class="num">8–10</td><td class="num">150</td><td class="num">3 s</td><td class="num">30</td><td><span class="tag g">allowed</span></td><td class="num">3% reply rate</td></tr>
+        <tr><td class="num">4</td><td class="num">11–12</td><td class="num">500</td><td class="num">2 s</td><td class="num">100</td><td><span class="tag g">allowed</span></td><td class="num">2% reply rate</td></tr>
+        <tr><td class="num">5</td><td class="num">13+</td><td class="num">unlimited</td><td class="num">1 s</td><td class="num">unlimited</td><td><span class="tag g">allowed</span></td><td class="num">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <h3>Read tier 1 again: zero strangers per day, for three days</h3>
+    <p>
+      <code>newChatsPerDay: 0</code> means a fresh number cannot message a single person it has never
+      spoken to — for the first three days. A cold contact list is <em>entirely</em> strangers. So on a
+      brand-new number, a broadcast campaign sends <strong>nothing at all</strong> for 72 hours. That is
+      defensible as anti-ban policy, but nowhere in the README does it say your first campaign will
+      deliver zero messages.
+    </p>
+    <p>
+      The gate to escape tier 1 is a <strong>5% reply rate</strong>. Cold promotional blasts do not get
+      5% replies. A number that never earns replies never advances past 10 messages a day — the throttle
+      is designed to keep it there, which is the honest outcome, not a bug.
+    </p>
+  </div>
+</section>
+
+<section class="wrap pad-b">
+  <div class="sec-head">
+    <h2>Blocker 1 — follow the README and nothing sends, ever</h2>
+    <p>
+      SafeMode stores its counters in Redis. <strong>Redis is not mentioned in the README, not in
+      <code>.env.example</code>, not in the setup wizard, and not in <code>docker-compose.yml</code></strong> —
+      the compose file defines mongodb, server and client only. The documented install has no Redis.
+    </p>
+    <p>
+      The code appears to handle this: a <code>try/catch</code> falls back to an in-memory store. It never
+      fires. <code>new Redis(...)</code> connects lazily and does not throw at construction, so the catch
+      block is dead code. The server logs a confident <span class="mono">“SafeModeManager initialized with
+      RedisSafeModeStore”</span> and then every single outgoing message throws.
+    </p>
+  </div>
+
+  <div class="eve">
+    <div class="eve-h"><span class="dot"></span> harness/redis_fallback_test.ts — real <code>getSafeModeManager()</code>, no Redis on the box</div>
+<pre>REDIS_URL resolved to: redis://localhost:6379
+(nothing is listening there — this box has no Redis)
+
+<span class="dim">{"level":"info","message":<u>"SafeModeManager initialized with RedisSafeModeStore"</u>,...}</span>
+getSafeModeManager() returned without throwing.
+-> the try/catch fallback to MemorySafeModeStore <b>did NOT fire</b>.
+
+Calling checkAndRecord() — this is the call every sendMessage makes:
+
+  threw: <b>MaxRetriesPerRequestError: Reached the max retries per request limit</b>
+
+RESULT: <b>FAIL-CLOSED</b> — and NOT as a SafeModeError.
+        wrapBaileysSocket lets this propagate out of sock.sendMessage,
+        so the message never sends. campaign.service catches it in the
+        generic `else` branch and marks the recipient permanently FAILED.
+        Net effect on a stock install: <b>NOTHING SENDS, EVER.</b></pre>
+  </div>
+
+  <p style="margin-top:22px;color:var(--ink-2);font-size:17.5px;max-width:88ch">
+    Confirmed live too: with the server booted and authenticated,
+    <code>GET /api/safemode/:id/status</code> returns <strong>500 “Connection is closed.”</strong>
+    The fix is one line — <code>apt install redis</code> — but you have to know that, and nothing in the
+    project tells you.
+  </p>
+</section>
+
+<section class="wrap pad-b">
+  <div class="sec-head">
+    <h2>Blocker 2 — the anti-ban module strangles the campaign sender</h2>
+    <p>
+      Install Redis and you hit the real defect. SafeMode enforces a minimum gap of 1–10 seconds between
+      messages. The campaign loop sleeps <strong>300 milliseconds</strong>. So the second message always
+      violates the gap — and SafeMode reports that violation with the same error code
+      (<code>F14</code>) it uses for “daily cap reached”. The campaign handler treats F14 as
+      <em>stop for today</em> and <code>break</code>s the loop.
+    </p>
+    <p>
+      The remaining contacts are left as <code>pending</code> with a code comment saying they will be
+      “picked up after midnight”. Nothing picks them up. The campaign row is then set to
+      <code>completed</code>, and the scheduler only ever re-runs rows marked <code>scheduled</code>.
+      Those contacts are abandoned permanently.
+    </p>
+  </div>
+
+  <div class="eve">
+    <div class="eve-h"><span class="dot"></span> harness/campaign_sim.ts — real SafeModeManager + verbatim replica of <code>executeCampaign()</code>, clock shifted inside the send window</div>
+<pre>Current UTC hour: 11 (sending window is 09:00–21:00 UTC)
+Window open right now: YES
+
+Campaign: 100 contacts, SafeMode ON, replicating the real loop
+
+tier | sent | failed | never-attempted | broke early | first error
+-----+------+--------+-----------------+-------------+------------
+  1  |  <b>  0</b> |     1  |      <b>  99</b>       |     YES     | F14: New-chat cap of 0/day reached for Tier 1
+  2  |  <b>  1</b> |     1  |      <b>  98</b>       |     YES     | F14: Minimum message gap of 5s not met
+  3  |  <b>  1</b> |     1  |      <b>  98</b>       |     YES     | F14: Minimum message gap of 3s not met
+  4  |  <b>  1</b> |     1  |      <b>  98</b>       |     YES     | F14: Minimum message gap of 2s not met
+  5  |  <b>  1</b> |     1  |      <b>  98</b>       |     YES     | F14: Minimum message gap of 1s not met
+
+"never-attempted" = CampaignLog rows that stay status:"pending" forever,
+because the campaign is then set to status:"completed" and the
+scheduler only ever re-runs rows with status:"scheduled".</pre>
+  </div>
+
+  <p style="margin-top:22px;color:var(--ink-2);font-size:17.5px;max-width:88ch">
+    Every tier, including the “unlimited” tier 5. The repo ships 9 tests and all 9 pass —
+    but they <strong>mock</strong> SafeMode and hand-inject the errors, so they never run the real
+    throttle against the real loop cadence. That is exactly the gap this harness fills.
+  </p>
+</section>
+
+<section class="wrap pad-b">
+  <div class="sec-head">
+    <h2>Everything else worth knowing</h2>
+  </div>
+  <div class="finds">
+
+    <div class="find crit">
+      <h3>The campaign read-rate is fabricated</h3>
+      <p>Campaign analytics don't measure anything. <code>delivered</code> is set equal to <code>sent</code>, and <code>read</code> is hardcoded as <strong>75% of sent</strong>. Every campaign you ever run will report a 75% read rate.</p>
+      <p>There <em>is</em> a real receipt handler elsewhere in the codebase, which makes this worse — the fabricated number overwrites data it could have measured. The README sells this as “Real-Time Analytics”.</p>
+      <div class="where">server/src/services/campaign.service.ts:263, :301 — <code>'stats.read': Math.floor(sentCount * 0.75)</code></div>
+    </div>
+
+    <div class="find crit">
+      <h3>The send window is hardcoded UTC — wrong for India</h3>
+      <p>SafeMode only sends between <strong>09:00 and 21:00 UTC</strong>, and there is no setting to change it. In IST that window is <strong>14:30 to 02:30</strong>.</p>
+      <p>So an Indian business cannot send anything before <strong>2:30 in the afternoon</strong>, and the tool will happily message customers at 2am local time. For a repo written in Hindi with <code>+91</code> examples throughout, this is a real trap.</p>
+      <div class="where">server/src/safemode/tiers.ts:65–66 — not read from env anywhere</div>
+    </div>
+
+    <div class="find warn">
+      <h3>CORS is wide open, deliberately</h3>
+      <p>A commit titled <em>“remove all CORS whitelisting — global open CORS, no domain restrictions”</em> set <code>origin:'*'</code> on the whole API, and disabled Helmet's CSP and referrer policy — so the chat widget can be embedded anywhere. I confirmed <code>access-control-allow-origin: *</code> on every live response.</p>
+      <p>Auth cookies are <code>HttpOnly</code> and <code>credentials</code> is not enabled, so browsers won't attach them cross-origin — the damage is limited. It is still a deliberate removal of a defence.</p>
+      <div class="where">server/src/middleware/security.ts</div>
+    </div>
+
+    <div class="find warn">
+      <h3>An unauthenticated public endpoint that writes to your DB</h3>
+      <p><code>POST /api/chatbot/message</code> takes no auth by design (it's the widget). It creates lead records. Anyone who finds your server can fill your leads table.</p>
+      <p>I hit it from a spoofed origin and got a <strong>500 leaking a raw Mongoose CastError</strong> — the internal error text is returned to the caller.</p>
+      <div class="where">server/src/routes/chatbot.routes.ts:10 — above the <code>router.use(authenticate)</code> line</div>
+    </div>
+
+    <div class="find ok">
+      <h3>What's genuinely good</h3>
+      <p>Auth is done properly: bcrypt, <code>HttpOnly</code> + <code>SameSite</code> cookies, no public signup, login rate-limiting with lockout, mongo-sanitize, hpp, Zod validation. I logged in live and it behaved correctly; unauthenticated calls returned a clean 401.</p>
+      <p>SafeMode is <em>architecturally</em> right — it patches the socket itself, so every send path is covered rather than just the campaign screen. Swagger docs, Docker and PM2 configs are all present and the server boots first try.</p>
+    </div>
+
+    <div class="find warn">
+      <h3>Hardcoded vendor attribution</h3>
+      <p>The chatbot has a non-overridable rule: any question about who made it answers with Kalp Intelligence and their URL — from <em>your</em> business number, to <em>your</em> customers. It's MIT licensed so you can delete it, but you have to know it's there.</p>
+      <div class="where">server/src/services/knowledgeEngine.ts:359</div>
+    </div>
+
+  </div>
+</section>
+
+<section class="wrap pad-b">
+  <div class="sec-head">
+    <h2>What it costs</h2>
+    <p>Your instinct to gate on cost was right, and it passes cleanly. This is the rare case where “completely free” is true of the software itself.</p>
+  </div>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Item</th><th>Cost</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Blastup itself</td><td class="num"><span class="tag g">$0</span></td><td>MIT. No licence key, no activation, no paid tier, no feature gate.</td></tr>
+        <tr><td>Per-message fees</td><td class="num"><span class="tag g">$0</span></td><td>Real. It's not the Meta API, so there is nothing to meter.</td></tr>
+        <tr><td>AI chatbot</td><td class="num"><span class="tag g">$0</span></td><td>Not an LLM — a hand-written keyword/intent scorer. No OpenAI key, no Anthropic key, nothing to bill.</td></tr>
+        <tr><td>Server + MongoDB + Redis</td><td class="num">~$5–10/mo</td><td>Any small VPS. Redis is required despite being undocumented.</td></tr>
+        <tr><td>Vendor upsell</td><td class="num"><span class="tag g">none found</span></td><td>kalpintelligence.com sells unrelated products. No Blastup pricing, no hosted tier, no funding file.</td></tr>
+        <tr><td><strong>A phone number</strong></td><td class="num"><span class="tag r">at risk</span></td><td><strong>This is the actual price.</strong> Permanent bans have no appeal on unofficial clients.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="bottom">
+  <div class="wrap pad-b">
+    <div class="sec-head">
+      <h2>Bottom line</h2>
+      <p>
+        The owner's “completely free” framing is honest about money and misleading about risk. There is no
+        secret route, no proxy layer, no number pool — nothing that makes WhatsApp treat this as legitimate
+        traffic. There's a well-designed warm-up throttle that is currently wired to a sender it breaks.
+      </p>
+    </div>
+    <div class="bl">
+      <div class="card">
+        <h3>If you want to use it anyway</h3>
+        <ul>
+          <li><strong>Install Redis first</strong> — otherwise literally nothing sends and the error won't tell you why.</li>
+          <li><strong>Fix the campaign loop</strong> — make it sleep for the tier's gap instead of 300 ms, or separate the “gap not met” error from the “daily cap” error so it waits instead of aborting.</li>
+          <li><strong>Change the send window</strong> to your actual timezone before you message anyone at 2am.</li>
+          <li><strong>Delete the fabricated read stat</strong> or you'll be reading fiction off your own dashboard.</li>
+          <li><strong>Burner number, never a business line</strong> — and never a number tied to an account you care about.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>What I'd actually say</h3>
+        <ul>
+          <li>This is a <strong>10-day-old solo project with 12 stars</strong>, not a proven platform. It is a decent starting codebase, not something to run a business on today.</li>
+          <li>The SafeMode module is <strong>the one genuinely valuable idea here</strong> — tiered warm-up, reply-rate gating, no links to strangers. That thinking is worth keeping even if you never use this repo.</li>
+          <li>Both blockers are <strong>hours of work, not weeks</strong>. Nothing here is architecturally hopeless.</li>
+          <li>But no amount of fixing changes the base rate: you are driving an unauthorised client, and the ban risk sits on the number, permanently.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>On the ban question specifically</h3>
+        <ul>
+          <li>WhatsApp's own terms name <strong>“bulk messaging, auto-messaging”</strong> as impermissible communications, and separately prohibit reverse-engineering the service.</li>
+          <li>I found widely-circulated ban statistics (“1 in 5 banned within a year”, “68% of Indian businesses”) — <strong>every source was a vendor selling the official API.</strong> I'm not quoting those as fact.</li>
+          <li>What is verifiable: the prohibition is explicit, enforcement is automated, and on unofficial clients a ban is permanent with no appeal route.</li>
+          <li>The compliant path is the official WhatsApp Business API, which costs per message and needs verification — which is exactly what this tool exists to avoid.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap">
+  <p><strong>Method:</strong> repo cloned at commit <code>13804e0</code> and installed on this server (531 packages, clean). Its own test suite run: 9/9 pass. Server booted against an in-memory MongoDB and probed live over HTTP — health, auth, CORS, SafeMode and Swagger endpoints. Two custom harnesses written to exercise the real SafeMode module against a verbatim replica of the real campaign loop.</p>
+  <p><strong>Not done:</strong> no WhatsApp account was ever connected, no QR scanned, no message sent to any real number, nothing deployed. Ban-rate claims were not independently measurable and are reported as unverified.</p>
+  <p>Source: <a href="https://github.com/kalpintelligence/Blastup">github.com/kalpintelligence/Blastup</a> · Teardown 12 Aug 2026 · noindex</p>
+</footer>
+
+</body>
+</html>
